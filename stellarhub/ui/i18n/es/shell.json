@@ -448,5 +448,12 @@
   "That changed while StellarHub reopened, so it was not done. Check it and try again.": "Eso cambió mientras StellarHub se volvía a abrir, así que no se hizo. Revísalo e inténtalo de nuevo.",
   "You're in administrator mode now. Pick up where you left off.": "Ya estás en modo administrador. Sigue donde lo dejaste.",
   "Windows asks each time.": "Windows lo pregunta cada vez.",
-  "Windows denied access.": "Windows denegó el acceso."
+  "Windows denied access.": "Windows denegó el acceso.",
+  "A new version of StellarHub is out": "Hay una nueva versión de StellarHub",
+  "This is the Russian build by KiberPotok. If you install the original update, the interface turns English and the changes are gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.": "Esta es la versión rusa de KiberPotok. Si instalas la actualización original, la interfaz pasará al inglés y se perderán los cambios. La versión rusa actualizada aparecerá en el catálogo del canal KiberPotok, sección «Сборки КП».",
+  "Got it": "Entendido",
+  "Open the catalog": "Abrir el catálogo",
+  "Don't show again for this version": "No volver a mostrar para esta versión",
+  "Version {v}. The Russian build updates through the KiberPotok catalog.": "Versión {v}. La versión rusa se actualiza desde el catálogo de KiberPotok.",
+  "When the app opens and every few hours. The Russian build only announces a new version of the author's: nothing is downloaded or installed.": "Al abrir la app y cada pocas horas. La versión rusa solo avisa de una nueva versión del autor: no se descarga ni se instala nada."
 }

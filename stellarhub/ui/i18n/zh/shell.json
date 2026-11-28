@@ -450,5 +450,12 @@
   "That changed while StellarHub reopened, so it was not done. Check it and try again.": "StellarHub 重新打开期间情况已有变化，所以未执行。请检查后重试。",
   "You're in administrator mode now. Pick up where you left off.": "你现在处于管理员模式。可以从刚才的地方继续。",
   "Windows asks each time.": "Windows 每次都会询问。",
-  "Windows denied access.": "Windows 拒绝了访问。"
+  "Windows denied access.": "Windows 拒绝了访问。",
+  "A new version of StellarHub is out": "StellarHub 新版本已发布",
+  "This is the Russian build by KiberPotok. If you install the original update, the interface turns English and the changes are gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.": "这是 KiberPotok 制作的俄语版。安装原版更新后，界面会变成英文，改进也会消失。更新后的俄语版会发布在 KiberPotok 频道目录的“Сборки КП”栏目中。",
+  "Got it": "知道了",
+  "Open the catalog": "打开目录",
+  "Don't show again for this version": "此版本不再提示",
+  "Version {v}. The Russian build updates through the KiberPotok catalog.": "版本 {v}。俄语版通过 KiberPotok 目录更新。",
+  "When the app opens and every few hours. The Russian build only announces a new version of the author's: nothing is downloaded or installed.": "打开应用时及每隔几小时。俄语版只提示作者发布了新版本，不会下载或安装任何内容。"
 }

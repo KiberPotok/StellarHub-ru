@@ -26,6 +26,10 @@
 #ifndef AppVersion
   #error Pass the version: ISCC /DAppVersion=x.y.z StellarHub.iss
 #endif
+; the numeric part (2.1.1 of 2.1.1-ru.1): Windows' version fields and the author's release page take only that
+#ifndef AppVersionNum
+  #define AppVersionNum AppVersion
+#endif
 
 #define AppName "StellarHub"
 #define AppExe "StellarHub.exe"
@@ -90,11 +94,12 @@ CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
 
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#AppVersionNum}
 VersionInfoCompany=Esteban Arosemena
 VersionInfoDescription={#AppName} Setup
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersionNum}
+VersionInfoProductTextVersion={#AppVersion}
 VersionInfoCopyright=Copyright (C) Esteban Arosemena
 
 [Languages]
@@ -381,7 +386,7 @@ Filename: "{code:WebView2Setup}"; Parameters: "/silent /install"; StatusMsg: "{c
 Filename: "{app}\{#AppExe}"; Parameters: "--warm"; StatusMsg: "{cm:StatusWarm}"; Check: IsSelfUpdate; Flags: runhidden waituntilterminated
 Filename: "{app}\{#AppExe}"; Check: ReopenAfterUpdate; Flags: nowait runasoriginaluser
 Filename: "{app}\{#AppExe}"; Description: "{cm:RunApp}"; Flags: nowait postinstall skipifsilent runasoriginaluser
-Filename: "{#AppUrl}/releases/tag/v{#AppVersion}"; Description: "{cm:RunNotes,{#AppVersion}}"; Flags: shellexec nowait postinstall skipifsilent runasoriginaluser unchecked
+Filename: "{#AppUrl}/releases/tag/v{#AppVersionNum}"; Description: "{cm:RunNotes,{#AppVersionNum}}"; Flags: shellexec nowait postinstall skipifsilent runasoriginaluser unchecked
 
 [UninstallRun]
 Filename: "{app}\{#AppExe}"; Parameters: "--quit"; RunOnceId: "CloseStellarHub"; Flags: runhidden waituntilterminated

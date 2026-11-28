@@ -448,5 +448,12 @@
   "That changed while StellarHub reopened, so it was not done. Check it and try again.": "StellarHub を開き直す間に状況が変わったため、実行しませんでした。確認してからもう一度お試しください。",
   "You're in administrator mode now. Pick up where you left off.": "管理者モードになりました。中断したところから続けてください。",
   "Windows asks each time.": "毎回 Windows が確認します。",
-  "Windows denied access.": "Windows によってアクセスが拒否されました。"
+  "Windows denied access.": "Windows によってアクセスが拒否されました。",
+  "A new version of StellarHub is out": "StellarHub の新しいバージョンが出ました",
+  "This is the Russian build by KiberPotok. If you install the original update, the interface turns English and the changes are gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.": "これは KiberPotok によるロシア語版です。オリジナルの更新をインストールすると、表示は英語になり、改良は失われます。更新されたロシア語版は KiberPotok チャンネルのカタログ「Сборки КП」に掲載されます。",
+  "Got it": "了解",
+  "Open the catalog": "カタログを開く",
+  "Don't show again for this version": "このバージョンでは今後表示しない",
+  "Version {v}. The Russian build updates through the KiberPotok catalog.": "バージョン {v}。ロシア語版は KiberPotok のカタログで更新されます。",
+  "When the app opens and every few hours. The Russian build only announces a new version of the author's: nothing is downloaded or installed.": "起動時と数時間ごと。ロシア語版は作者の新しいバージョンを知らせるだけで、何もダウンロード・インストールしません。"
 }

@@ -120,7 +120,8 @@ Copy-Item "packaging\StellarHub.exe.config" "build\dist\StellarHub\StellarHub.ex
 $iscc = @($env:STELLARHUB_ISCC, "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
           "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup not found: winget install JRSoftware.InnoSetup" }
-Step "installer" $iscc @("/Q", "/DAppVersion=$version", "packaging\StellarHub.iss")
+$versionNum = ([regex]::Match($version, '^\d+(\.\d+)*')).Value  # 2.1.1 of 2.1.1-ru.1, for the numeric version fields
+Step "installer" $iscc @("/Q", "/DAppVersion=$version", "/DAppVersionNum=$versionNum", "packaging\StellarHub.iss")
 
 # 6. the portable version: the same program in a .zip, with the marker that keeps its data next to it
 Step "portable" $py @("packaging\make_portable.py")

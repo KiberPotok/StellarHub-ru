@@ -40,6 +40,11 @@ class Xml(unittest.TestCase):
 
 
 class UpdaterFallsBack(unittest.TestCase):
+    def setUp(self):  # the updater itself, not the Russian build's notify-only mode (test_selfupdate.NotifyOnly)
+        p = mock.patch.object(su, "NOTIFY_ONLY", False)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_a_task_that_never_starts_is_ended_and_no_prompt_in_the_background(self):
         ran = []
 
