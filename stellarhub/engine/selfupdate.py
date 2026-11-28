@@ -69,6 +69,10 @@ TASK = r"StellarHub\Update"
 TRUSTED_KEYS = [
     "cd88f316f9852616bee4a48ee1863dd821f0b9f686ea15b4758798b518fe88d7",  # Esteban Arosemena, release key 1 (2026-11-20)
 ]
+# The Russian build by KiberPotok: the author's releases are only announced, never downloaded or installed (an original
+# update would replace the Russian interface and its changes). New Russian builds come out in the KiberPotok catalog.
+NOTIFY_ONLY = True
+CATALOG = "https://t.me/kiber_catalog_search_bot"
 ASSET_RE = re.compile(r"^StellarHub-Setup-(\d+(?:\.\d+){1,3})\.exe$", re.I)
 PORTABLE_RE = re.compile(r"^StellarHub-Portable-(\d+(?:\.\d+){1,3})\.zip$", re.I)
 NO_WINDOW = 0x08000000
@@ -355,7 +359,15 @@ def mode():
 
 
 def check(force=False):
-    """Read-only: is there a newer StellarHub on GitHub?"""
+    """Read-only: is there a newer StellarHub on GitHub? In the Russian build (NOTIFY_ONLY) a newer one comes back with
+    mode "notify": the window only announces it and points to the catalog."""
+    out = _check(force)
+    if NOTIFY_ONLY and out.get("ok") and out.get("newer"):
+        out.update(mode="notify", catalog=CATALOG)
+    return out
+
+
+def _check(force=False):
     out = {"current": VERSION, "mode": mode()}
     try:
         rel = _latest()
@@ -429,6 +441,8 @@ def _updater_answered(at, seconds=8):
 def start(allow_uac=True):
     """Starts the updater. Returns {ok, mode, at} or {ok: False, error}. allow_uac=False (background download, or
     at start): never shows the Windows prompt; reports {ok: False} instead."""
+    if NOTIFY_ONLY:
+        return {"ok": False, "mode": "notify", "error": tr("This release has no automatic update for this copy; download it from its page.")}
     m = mode()
     if m == "source":
         return {"ok": False, "mode": m, "error": tr("This copy runs from the source code: download the new version from GitHub.")}
@@ -645,6 +659,10 @@ def _download(url, dest, size, on_progress):
 
 def run_updater():
     """--self-update. Exit code 0 when it handed over to the installer (or there was nothing to do)."""
+    if NOTIFY_ONLY:  # nothing is ever downloaded or installed in the Russian build
+        for f in (_prefetch_flag(), _now_flag()):
+            _rm(f)
+        return 0
     d = update_dir()
     prefetch = os.path.exists(_prefetch_flag())
     _rm(_prefetch_flag())
@@ -864,6 +882,8 @@ def _sha256(path):
 def prefetch():
     """Downloads a new version in the background, to be installed the next time StellarHub opens (new features:
     x.Y.0). Only where no Windows prompt is needed: a copy that can update itself, or through the update task."""
+    if NOTIFY_ONLY:
+        return {"ok": False, "mode": "notify"}
     m = mode()
     if m not in ("direct", "portable", "task"):
         return {"ok": False, "mode": m}
@@ -882,6 +902,8 @@ def prefetch():
 
 def staged():
     """The version downloaded and waiting for the next start, or None."""
+    if NOTIFY_ONLY:
+        return None
     st = state()
     if st.get("st") != "staged" or not newer(st.get("ver"), VERSION):
         return None

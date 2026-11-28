@@ -465,5 +465,12 @@
   "Calmer and lighter": "更安静、更轻快",
   "StellarHub pauses its own background work while you play, and the new features add nothing that runs in the background. Plus many fixes.": "你玩游戏时，StellarHub 会暂停自己的后台工作，新功能也不会添加任何在后台运行的内容。另有大量修复。",
   "See the full release notes": "查看完整的发行说明",
-  "shell|View": "查看"
+  "shell|View": "查看",
+  "A new version of StellarHub is out": "StellarHub 新版本已发布",
+  "This is the Russian build by KiberPotok. The original update is in Russian too, but this build's additions (the Back button, compact lists) would be gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.": "这是 KiberPotok 制作的俄语版。原版更新也是俄语的，但本版的增补（返回按钮、紧凑列表）会丢失。更新后的俄语版会发布在 KiberPotok 频道目录的“Сборки КП”栏目中。",
+  "Got it": "知道了",
+  "Open the catalog": "打开目录",
+  "Don't show again for this version": "此版本不再提示",
+  "Version {v}. The Russian build updates through the KiberPotok catalog.": "版本 {v}。俄语版通过 KiberPotok 目录更新。",
+  "When the app opens and every few hours. The Russian build only announces a new version of the author's: nothing is downloaded or installed.": "打开应用时及每隔几小时。俄语版只提示作者发布了新版本，不会下载或安装任何内容。"
 }

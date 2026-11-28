@@ -6,6 +6,8 @@
 const { $, $$, anim, EASE, ic, esc, state } = SH;
 const t = SH.t;
 const REL = 'https://github.com/estebanarosemena/StellarHub/releases';
+/* the Russian build: a new version of the author's is only announced (engine: NOTIFY_ONLY, mode "notify") */
+const CATALOG = 'https://t.me/kiber_catalog_search_bot';
 let box = null, running = false, timer = 0, info = null;
 
 /* ---------- release notes: the little Markdown GitHub releases use ---------- */
@@ -56,6 +58,26 @@ function open(inf) {
   addEventListener('keydown', onKey, true);
   const go = $('[data-su="go"]', box); if (go) setTimeout(() => go.focus(), 60);
 }
+function openNotify(inf) {
+  info = inf; close(true);
+  box = document.createElement('div'); box.className = 'su-ov';
+  box.innerHTML = `<div class="su-box pan" role="dialog" aria-modal="true" aria-labelledby="suTitle">
+    <div class="su-hd"><div class="su-orb">${orb}</div><div class="su-ht">
+      <h3 id="suTitle">${t('A new version of StellarHub is out')}</h3>
+      <div class="su-vers"><span class="su-v old" title="${esc(t('Your version'))}">${esc(inf.current)}</span>${ic('chev')}<span class="su-v new" title="${esc(t('New version'))}">${esc(inf.latest)}</span>${inf.date ? `<em>${esc(day(inf.date))}</em>` : ''}</div></div>
+      <button class="su-x" data-su="later" aria-label="${esc(t('Got it'))}">${ic('x')}</button></div>
+    <div class="su-body"><div class="su-notes"><p>${t("This is the Russian build by KiberPotok. The original update is in Russian too, but this build's additions (the Back button, compact lists) would be gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.")}</p></div></div>
+    <div class="su-foot"><label class="su-skip"><input type="checkbox" id="suSkip">${t("Don't show again for this version")}</label>
+      <div class="su-acts"><button class="btn sec" data-su="ok">${t('Got it')}</button><button class="btn pri" data-su="catalog">${ic('external')}${t('Open the catalog')}</button></div></div></div>`;
+  document.body.appendChild(box);
+  anim(box, [{ opacity: 0 }, { opacity: 1 }], { d: 220 });
+  anim($('.su-box', box), [{ opacity: 0, transform: 'translate3d(0,18px,0) scale(.96)' }, { opacity: 1, transform: 'none' }], { d: 520, e: EASE.spring });
+  box.addEventListener('click', onClick);
+  addEventListener('keydown', onKey, true);
+  const go = $('[data-su="catalog"]', box); if (go) setTimeout(() => go.focus(), 60);
+}
+/* "Don't show again for this version": the same setting as Skip this version */
+function notifyDone() { const c = box && $('#suSkip', box); if (c && c.checked && info) SH.setSetting('skipVersion', info.latest); close(); }
 function footMain(inf) {
   const src = inf.mode === 'source', page = inf.mode === 'page';
   return `<div class="su-meta">${ic('shield')}<span>${src ? t('This copy runs from the source code, so it updates with git or a new download.')
@@ -78,6 +100,8 @@ async function onClick(e) {
   if (a === 'later') { if (!running) close(); return; }
   if (a === 'skip') { SH.setSetting('skipVersion', info.latest); close(); SH.toast(t('StellarHub will not offer {v} again. You can still update from Settings.', { v: info.latest })); return; }
   if (a === 'page') { openPage(); return; }
+  if (a === 'ok') { notifyDone(); return; }
+  if (a === 'catalog') { const url = (info && info.catalog) || CATALOG; SH.call('open_url', url).then(r => { if (r === undefined) window.open(url); }); notifyDone(); return; }
   if (a === 'go') { start(); return; }
   if (a === 'cancel') { await SH.engine('selfupdate', 'cancel').catch(() => {}); return; }
   if (a === 'close') { running = false; close(); }
@@ -213,6 +237,8 @@ async function check(manual) {
   last = r; paintSettings();
   if (!r.ok) { if (manual) SH.toast(t("Couldn't reach GitHub. Check your connection and try again."), { kind: 'error' }); return r; }
   if (!r.newer) { if (manual) SH.toast(t('You are on the latest version.')); return r; }
+  /* the Russian build: every new version of the author's (small fixes too) is announced once, nothing is downloaded */
+  if (r.mode === 'notify') { if ((manual || state.settings.skipVersion !== r.latest) && !box) { openNotify(r); SH.sound('update_available'); } return r; }
   /* on its own, StellarHub only interrupts for a big version (X.0.0); new features install at the next start, and a
      small fix waits in Settings > Updates */
   /* the quiet download waits until StellarHub has been open a while: a program that downloads an installer seconds
@@ -283,6 +309,11 @@ function paintSettings(el) {
   if (asking && (!r || !r.ok || !r.newer)) { box2.innerHTML = `<div class="upd-ok upd-ask" role="status"><span class="su-spin"></span><span>${t('Checking GitHub…')}</span></div>`; return; }
   if (r && !r.ok) { box2.innerHTML = `<div class="upd-ok upd-bad">${ic('alert')}<span>${t("Couldn't reach GitHub. Check your connection and try again.")}</span></div>`; return; }
   if (!r || !r.ok || !r.newer) { box2.innerHTML = r && r.ok ? `<div class="upd-ok">${ic('check')}<span>${t('You are on the latest version.')}</span></div>` : ''; return; }
+  if (r.mode === 'notify') {
+    box2.innerHTML = `<div class="upd-new minor">${ic('sparkle')}<div><b>${t('A new version of StellarHub is out')}</b><span>${t('Version {v}. The Russian build updates through the KiberPotok catalog.', { v: esc(r.latest) })}</span></div><button class="btn pri sm" data-upd-open>${t('Details')}</button></div>`;
+    $('[data-upd-open]', box2).addEventListener('click', () => openNotify(r));
+    return;
+  }
   const k = kindOf(r.current, r.latest);
   if (k === 'minor' && (stagedVer === r.latest || staging === r.latest)) {  /* (stagedVer wins over a poll that is still running) */
     const ready = stagedVer === r.latest;
@@ -303,5 +334,6 @@ SH.on('boot', () => {
 /* for screenshots in the browser (sample mode) */
 const demo = () => open({ current: '0.4.0', latest: '0.5.0', date: new Date().toISOString(), size: 20355523, mode: 'task',
   notes: '### ✦ New\n\n- **Updates by themselves**: StellarHub checks GitHub when it opens.\n- A radar in Privacy & Security.\n\n### ⚙ Fixes\n\n- App Hangar no longer waits forever when an installer leaves a process running.\n- The keyboard test no longer reports chatter when you type fast.' });
-SH.selfUpdate = { check, open, demo, paintSettings, kindOf, whatsNew, hasNews, progressDemo: () => { demo(); running = true; progressView(); stepTo('download'); bar(.42); $('#suNow', box).textContent = t('Downloading, {got} of {total}', { got: '8.2 MB', total: '19 MB' }); } };
+const demoNotify = () => openNotify({ current: '3.0.0-ru.1', latest: '3.1.0', date: new Date().toISOString(), mode: 'notify', catalog: CATALOG });
+SH.selfUpdate = { check, open, demo, demoNotify, paintSettings, kindOf, whatsNew, hasNews, progressDemo: () => { demo(); running = true; progressView(); stepTo('download'); bar(.42); $('#suNow', box).textContent = t('Downloading, {got} of {total}', { got: '8.2 MB', total: '19 MB' }); } };
 })();

@@ -19,12 +19,13 @@ from stellarhub.engine import selfupdate as su
 
 def setUpModule():  # the updater sets the start screen's language: the rest of the suite keeps its own
     from stellarhub import i18n
-    setUpModule.saved = (i18n._lang, i18n._dict)
+    setUpModule.saved = (i18n._lang, i18n._dict, su.NOTIFY_ONLY)
+    su.NOTIFY_ONLY = False  # these tests are about the updater itself; the Russian build's notify-only mode: NotifyOnly
 
 
 def tearDownModule():
     from stellarhub import i18n
-    i18n._lang, i18n._dict = setUpModule.saved
+    i18n._lang, i18n._dict, su.NOTIFY_ONLY = setUpModule.saved
     # the updater keeps its lock file open for the life of its process (_LOCK); the tests' process goes on, and an open
     # updater.lock kept the run's temp folder from being removed at the end (one stellarhub_tests_* left per run)
     lock, su._LOCK = su._LOCK, None
@@ -322,6 +323,37 @@ class CheckAndDownload(ServedUpdates):
         code, st, popen = self.run_it()
         self.assertEqual((code, st["st"]), (0, "uptodate"))
         popen.assert_not_called()
+
+
+class NotifyOnly(ServedUpdates):
+    """The Russian build: a newer signed release of the author's is announced, and nothing is downloaded or run."""
+    def setUp(self):
+        super().setUp()
+        p = mock.patch.object(su, "NOTIFY_ONLY", True)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_check_announces_it_with_the_catalog(self):
+        self.serve()
+        r = su.check()
+        self.assertTrue(r["ok"] and r["newer"])
+        self.assertEqual((r["mode"], r["latest"], r["catalog"]), ("notify", "9.9.9", su.CATALOG))
+
+    def test_nothing_is_downloaded_staged_or_run(self):
+        self.serve()
+        with mock.patch.object(su.subprocess, "Popen") as popen:
+            self.assertFalse(su.start()["ok"])
+            self.assertFalse(su.prefetch()["ok"])
+        popen.assert_not_called()
+        code, st, popen = self.run_it()
+        self.assertEqual(code, 0)
+        popen.assert_not_called()
+        self.assertEqual(os.listdir(self.tmp), [])
+        self.assertIsNone(su.staged())
+
+    def test_the_russian_build_is_not_older_than_the_same_original(self):
+        self.assertFalse(su.newer("2.1.1", "2.1.1-ru.1"))
+        self.assertTrue(su.newer("2.1.2", "2.1.1-ru.1"))
 
 
 class AfterUpdate(unittest.TestCase):

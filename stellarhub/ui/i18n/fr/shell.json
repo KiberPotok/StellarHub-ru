@@ -465,5 +465,12 @@
   "Calmer and lighter": "Plus calme et plus léger",
   "StellarHub pauses its own background work while you play, and the new features add nothing that runs in the background. Plus many fixes.": "StellarHub met en pause son propre travail en arrière-plan pendant que vous jouez, et les nouveautés n’ajoutent rien qui tourne en arrière-plan. Et de nombreuses corrections.",
   "See the full release notes": "Voir les notes de version complètes",
-  "shell|View": "Voir"
+  "shell|View": "Voir",
+  "A new version of StellarHub is out": "Une nouvelle version de StellarHub est sortie",
+  "This is the Russian build by KiberPotok. The original update is in Russian too, but this build's additions (the Back button, compact lists) would be gone. The updated Russian build will appear in the catalog of the KiberPotok channel, in the «KP builds» section.": "Ceci est la version russe de KiberPotok. La mise à jour d’origine est aussi en russe, mais les ajouts de cette version (le bouton Retour, les listes compactes) disparaîtraient. La version russe mise à jour paraîtra dans le catalogue de la chaîne KiberPotok, rubrique «Сборки КП».",
+  "Got it": "Compris",
+  "Open the catalog": "Ouvrir le catalogue",
+  "Don't show again for this version": "Ne plus afficher pour cette version",
+  "Version {v}. The Russian build updates through the KiberPotok catalog.": "Version {v}. La version russe se met à jour via le catalogue de KiberPotok.",
+  "When the app opens and every few hours. The Russian build only announces a new version of the author's: nothing is downloaded or installed.": "À l’ouverture et toutes les quelques heures. La version russe signale seulement une nouvelle version de l’auteur : rien n’est téléchargé ni installé."
 }

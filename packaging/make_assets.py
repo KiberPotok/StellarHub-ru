@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -139,7 +140,7 @@ def wizard_back(w, h):
 
 
 def version_file():
-    nums = [int(x) for x in VERSION.split(".")] + [0] * 4
+    nums = [int(x) for x in re.match(r"\d+(?:\.\d+)*", VERSION).group(0).split(".")] + [0] * 4  # "2.1.1-ru.1" -> 2.1.1.0
     v = tuple(nums[:4])
     text = f"""VSVersionInfo(
   ffi=FixedFileInfo(filevers={v}, prodvers={v}, mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0,
