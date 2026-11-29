@@ -417,11 +417,12 @@ html[data-int=min] .sk::after{animation:none}
    core.js adds it to any vertically scrolling container without its own background or border. */
 @property --sft{syntax:'<length>';inherits:false;initial-value:0px}
 @property --sfb{syntax:'<length>';inherits:false;initial-value:0px}
-.sf{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sft),#000 calc(100% - var(--sfb)),transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sft),#000 calc(100% - var(--sfb)),transparent 100%);
+.sf{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sft),#000 calc(100% - var(--sfb)),rgba(0,0,0,.45) calc(100% - var(--sfb)*.45),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--sft),#000 calc(100% - var(--sfb)),rgba(0,0,0,.45) calc(100% - var(--sfb)*.45),transparent 100%);
   transition:--sft calc(220ms*var(--f)) ease-out,--sfb calc(220ms*var(--f)) ease-out}
 .sf.sf-t{--sft:28px}
-.sf.sf-b{--sfb:40px}
+/* the bottom fade is taller than a list row (~56 px), so the row under it reads as "more below", not as cut in half */
+.sf.sf-b{--sfb:88px}
 .tab.on{visibility:visible}
 .tab.fill{overflow:hidden}
 
@@ -712,7 +713,8 @@ html[data-lite="1"] .cs-scrim{background:color-mix(in srgb,var(--scrim) 74%,tran
 html[data-lite="1"] .su-ov{background:color-mix(in oklab,var(--void) 80%,transparent)}
 html[data-lite="1"] #v-hangar .hg-dlg,html[data-lite="1"] #v-updater .u-confirm{background:color-mix(in srgb,var(--scrim) 72%,transparent)}
 html[data-lite="1"] #v-tester .kb-cover{background:color-mix(in oklab,var(--deep) 94%,transparent)}
-html[data-lite="1"] .sf{-webkit-mask-image:none;mask-image:none}
+/* the scroll fade stays (without it a list ended in a row cut in half), only its animation goes */
+html[data-lite="1"] .sf{transition:none}
 html[data-lite="1"] .sk::after{animation:none}
 html[data-lite="1"] .pan{box-shadow:0 8px 18px -12px color-mix(in srgb,var(--shade) 70%,transparent)}
 html[data-lite="1"] .pan .pan{box-shadow:none}
