@@ -224,6 +224,7 @@ class RemoverBatch(Node):
         code = "\n".join([js_line(src, "const PL = "), js_line(src, "const wait = "), js_line(src, "const fmtMB = "),
                           js_line(src, "const CHK = "), js_line(src, "const ALLCHK = "), js_function(src, "setTri"),
                           js_line(src, "const triKeys = "), js_line(src, "const QUEUE_EMPTY = "), js_object(src, "const API = {"),
+                          js_line(src, "const pubKey = "), js_line(src, "const grouping = "),  # the compact list (off here)
                           js_function(src, "renderBatch")])
         out = self.run_js(STUBS.replace("REAL = () => true", "REAL = () => false") + r"""
           const sessions = [], qDays = 14, rnd = () => .5, leftoversFor = () => [], openFlow = noop;
@@ -247,6 +248,7 @@ class RemoverBatch(Node):
                           js_line(src, "const mmss = "), js_line(src, "const CHK = "), js_line(src, "const ALLCHK = "),
                           js_function(src, "setTri"), js_line(src, "const triKeys = "), js_line(src, "const QUEUE_EMPTY = "),
                           src[src.index("const mapItem = "):src.index("});", src.index("const mapItem = ")) + 3],
+                          js_line(src, "const pubKey = "), js_line(src, "const grouping = "),  # the compact list (off here)
                           js_function(src, "renderBatch")])
         out = self.run_js(STUBS + r"""
           const byEid = new Map(), openFlow = noop;

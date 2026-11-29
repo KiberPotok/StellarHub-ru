@@ -638,7 +638,7 @@ function openFlow(progs, opts = {}) {
 /* ================= Programs ================= */
 /* publishers, for the compact lists: "Microsoft Corporation", "Microsoft Corp." and "Корпорация Майкрософт" are one */
 const pubKey = p => SH.pub.key(p.pub), pubName = ps => SH.pub.name(ps.map(p => p.pub));  /* core.js */
-const grouping = () => (SH.state.settings || {}).removerGroup !== false;
+const grouping = () => ((SH.state || {}).settings || {}).removerGroup === true;  /* on by default in this build (core.js DEFAULTS) */
 function renderPrograms(el, ctx) {
   el.classList.add('fill');
   el.innerHTML = `<div class="rv-left pan rv-listwrap" data-asm><div class="rv-tools"><label class="field">${ic('search')}<input id="rpQ" placeholder="${T('Search for a program or publisher')}" spellcheck="false"></label>
@@ -772,7 +772,7 @@ function renderBatch(el) {
     bGroups = new Map(); if (grouping()) avail().forEach(p => { const k = pubKey(p); if (k) (bGroups.get(k) || bGroups.set(k, []).get(k)).push(p); });
     const done = new Set();
     list.innerHTML = avail().map(p => {
-      const k = pubKey(p), g = k && bGroups.get(k);
+      const k = bGroups.size ? pubKey(p) : null, g = k && bGroups.get(k);
       if (!g || g.length < 2) return bRow(p);
       if (done.has(k)) return ''; done.add(k);
       return `<div class="rv-pg rv-cols" data-g="${esc(k)}" role="button" tabindex="0">${ALLCHK(`data-bg="${esc(k)}"`, T('Select all: {group}', { group: pubName(g) }))}<span class="nm">${pi(g.find(x => x.icon) || g[0])}<span style="min-width:0"><b>${esc(pubName(g))}</b><span>${PL(g.length, '{n} program', '{n} programs')}</span></span><span class="gch">${ic('chev')}</span></span><span class="c sz">${fmtMB(g.reduce((a, x) => a + x.mb, 0))}</span><span class="c"></span></div>` + g.map(x => bRow(x, k)).join('');
