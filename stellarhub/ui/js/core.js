@@ -20,7 +20,7 @@ const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const DEFAULTS = {
   theme: 'deep', accent: '#FF7A66', accent2: '#9ED6FF', zoom: 'auto', intensity: reduceMQ.matches ? 'min' : 'max',
   stars: true, camera: true, parallax: true, homeVariant: 'bento', adminHints: true, trayOnClose: true,
-  startWithWindows: false, autoUpdate: true, autoUpdateFeatures: true, skipVersion: '', language: 'auto', density: 'comfortable',
+  startWithWindows: false, autoUpdate: true, autoUpdateFeatures: true, removerGroup: true, updaterGroup: true, skipVersion: '', language: 'auto', density: 'comfortable',
   sounds: true, soundVolume: .4, soundUi: true, soundAlerts: true, soundTasks: true, soundSystem: true,
   widgetStats: ['cpu', 'gpu', 'gpuTemp', 'ram', 'down', 'ping'], widgetLayout: 'grid',
   starCount: 400, starSpeed: 1.5, starBright: 1.2, widgetMode: 'full', widgetWasOpen: false, alwaysAdmin: false, twinkle: true, shooting: true, nebula: 1, animSpeed: 1, panelAlpha: 1.75, corners: 'mid',
@@ -1236,11 +1236,31 @@ Object.defineProperty(sound, 'ducked', { get: () => !!(snd.loop && snd.loop.duck
    the system */
 const compIcon = c => !c ? 'cpu' : c.id === 'sys' ? 'windows'
   : c.id === 'wifi' && /ethernet|gbe\b|gigabit|\blan\b|2\.5 ?g|10 ?g/i.test(`${c.title || ''} ${(c.rows || []).flat().join(' ')}`) && !/wi-?fi|wireless|802\.11/i.test(c.title || '') ? 'ethernet' : c.id;
+
+/* ---------- publishers, for the compact lists (Program Remover, Program Updater) ----------
+   One group per publisher, its legal form aside: "Microsoft Corporation", "Microsoft Corp." and "Корпорация Майкрософт"
+   are one. The whole normalized name is the key, so "Advanced Micro Devices" and "Advanced Installer" stay apart.
+   Unicode-aware on purpose: \b in a JS regex knows only ASCII letters, so Cyrillic legal forms were never removed. */
+const PUB_LEGAL = /(?<![\p{L}\p{N}])(corporation|corp|incorporated|inc|llc|ltd|limited|gmbh|co|company|s\.?\s?a|s\.?\s?r\.?\s?l|ag|b\.?v|oy|ab|plc|pty|the|корпорация|корп|ооо|оао|ао|зао|пао)(?![\p{L}\p{N}])\.?/giu;
+const PUB_ALIAS = [[/майкрософт/gu, 'microsoft']];
+function pubKey(pub) {
+  let s = String(pub || '').toLowerCase();
+  for (const [re, to] of PUB_ALIAS) s = s.replace(re, to);
+  s = s.replace(PUB_LEGAL, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return s || null;
+}
+/* the name a group shows: the shortest of its members' names without the legal form */
+function pubName(pubs) {
+  const ns = pubs.map(p => String(p || '').replace(PUB_LEGAL, ' ').replace(/^[\s,.]+|[\s,.]+$/g, '').replace(/\s+/g, ' ')).filter(Boolean);
+  return ns.sort((a, b) => a.length - b.length)[0] || String(pubs[0] || '');
+}
+
 window.SH = Object.assign(window.SH || {}, {
   $, $$, ROOT, state, DEFAULTS, FACT, ORBIT, motion, effInt, on, emit, call, apiReady, loadSettings, sanitizeSettings, setSetting, compIcon,
   resolveMode, applyMode, tone,
   THEMES, themeName,
   engine, job, activity, logActivity, activityText, fmtUptime, setPending, Spring, springEase, EASE, anim, assemble, tickers, fmt1, fmtInt, fmtPct, PCT_SP, fmtBytes, countUp, rollNumber, fitText, esc,
+  pub: { key: pubKey, name: pubName },
   ic, icons, emptyState, emptyArt, ago, lastRun, onScreen, autoAnalyze, chartKit, PC, MODS, modById, registry, module, homeVariant, actions,
   go: () => {}, toast: () => {}, openComponent: () => {}, sfScan, sound,
   /* the window coming in after the start screen, and going away when StellarHub closes, updates or reopens as

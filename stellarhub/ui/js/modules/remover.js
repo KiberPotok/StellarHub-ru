@@ -637,9 +637,7 @@ function openFlow(progs, opts = {}) {
 
 /* ================= Programs ================= */
 /* publishers, for the compact lists: "Microsoft Corporation", "Microsoft Corp." and "Корпорация Майкрософт" are one */
-const LEGAL = /\b(corporation|corp|incorporated|inc|llc|ltd|limited|gmbh|co|company|s\.?a|s\.?r\.?l|ag|bv|oy|ab|plc|pty|the|корпорация|ооо|ао|зао)\b\.?/gi;
-const pubKey = p => { const w = (p.pub || '').toLowerCase().replace(/майкрософт/g, 'microsoft').replace(LEGAL, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ')[0]; return w || null; };
-const pubName = ps => { const n = ps.map(p => (p.pub || '').replace(LEGAL, ' ').replace(/[\s,.]+$/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean).sort((a, b) => a.length - b.length)[0]; return n || ps[0].pub; };
+const pubKey = p => SH.pub.key(p.pub), pubName = ps => SH.pub.name(ps.map(p => p.pub));  /* core.js */
 const grouping = () => (SH.state.settings || {}).removerGroup !== false;
 function renderPrograms(el, ctx) {
   el.classList.add('fill');
@@ -781,14 +779,14 @@ function renderBatch(el) {
     }).join('');
     filter(); stagger($$('.pr', list).slice(0, 16), 60, 22);
   }
-  function filter() { const qq = q.toLowerCase(); let n = 0; $$('.pr', list).forEach(r => { const p = PROGRAMS.find(x => x.id === r.dataset.p); const m = !qq || (p.name + ' ' + p.pub).toLowerCase().includes(qq); r.dataset.m = m ? '1' : ''; r.hidden = !m || (!!r.dataset.g && !qq && !bOpen.has(r.dataset.g)); if (m) n++; });
+  function filter() { const qq = q.toLowerCase(); let n = 0; $$('.pr', list).forEach(r => { const p = PROGRAMS.find(x => x.id === r.dataset.p); const m = !qq || (p.name + ' ' + p.pub).toLowerCase().includes(qq); r.dataset.m = m ? '1' : ''; r.hidden = !m || (!!r.dataset.g && !qq && !bOpen.has(r.dataset.g) && !sel.has(r.dataset.p)); if (m) n++; });  /* a selected program never folds out of sight */
     $$('.rv-pg', list).forEach(h => { const k = h.dataset.g; h.hidden = !$$(`.pr[data-g="${CSS.escape(k)}"]`, list).some(r => r.dataset.m); h.classList.toggle('open', bOpen.has(k) || !!qq); h.setAttribute('aria-expanded', h.classList.contains('open')); });
     /* the Programs tab lists everything; here the protected components (runtimes, drivers, security) are left out on purpose */
     const nProt = PROGRAMS.length - avail().length, cn = $('#rbCnt', el);
     cn.textContent = PL(n, '{n} program', '{n} programs') + (nProt ? ' · ' + T('{m} protected not listed', { m: nProt }) : '');
     cn.title = nProt ? T('Protected components are not offered for batch uninstall. You can still find them in the Programs tab.') : '';
     syncAll(); }
-  const shown = () => $$('.pr', list).filter(r => r.dataset.m).map(r => r.dataset.p);  /* what the search shows, folded or not */
+  const shown = () => $$('.pr', list).filter(r => !r.hidden).map(r => r.dataset.p);  /* only what is on screen: an uninstall never takes a program the user can't see */
   function syncAll() { const ids = shown(); setTri($('#rbAll', el), ids.filter(id => sel.has(id)).length, ids.length);
     $$('[data-bg]', list).forEach(b => { const ms = (bGroups.get(b.dataset.bg) || []).map(p => p.id); setTri(b, ms.filter(id => sel.has(id)).length, ms.length); }); }
   $('#rbAll', el).addEventListener('keydown', triKeys);
@@ -813,6 +811,7 @@ function renderBatch(el) {
   list.addEventListener('click', e => {
     if (running || finished) return;
     const bg = e.target.closest('[data-bg]');
+    if (bg && !bg.closest('.rv-pg.open')) { bOpen.add(bg.closest('.rv-pg').dataset.g); filter(); return; }  /* a folded group opens first: its checkbox only acts on programs in view */
     if (bg) { const ms = (bGroups.get(bg.dataset.bg) || []).map(p => p.id), all = ms.every(id => sel.has(id)); ms.forEach(id => { if (all) sel.delete(id); else sel.add(id); const c = $(`.pr[data-p="${id}"] .check`, list); if (c) c.classList.toggle('on', sel.has(id)); }); drawQueue(); return; }
     const h = e.target.closest('.rv-pg'); if (h) { const k = h.dataset.g; if (bOpen.has(k)) bOpen.delete(k); else bOpen.add(k); filter(); return; }
   });

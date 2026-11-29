@@ -40,6 +40,10 @@
 #v-remover .rv-pg .c.sz{color:var(--ink)}
 #v-remover .rv-pg .nm .pi{display:grid;font-size:var(--fs-sm);color:#fff;white-space:normal}
 #v-remover .rv-batch .rv-pg{cursor:pointer}
+/* a folded group has no checkbox: it opens first, so nothing out of sight is selected */
+#v-remover .rv-batch .rv-pg:not(.open) [data-bg]{visibility:hidden}
+/* the chevron keeps its place whatever the length of the name */
+#v-remover .rv-pg .nm>span:not(.gch):not(.pi){flex:1 1 auto;min-width:0}
 #v-remover .rv-batch .pr.in-g{padding-left:12px}
 #v-remover .rv-batch .pr.in-g .nm{padding-left:28px}
 #v-remover .pr.in-g{padding-left:36px}

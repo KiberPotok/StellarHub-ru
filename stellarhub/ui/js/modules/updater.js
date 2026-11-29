@@ -787,9 +787,7 @@ let appsFilter = 'all', appsQuery = '';
 /* compact list: the apps of a publisher with two or more pending updates fold under one row that opens like a list
    ("Microsoft Corporation", "Microsoft Corp." and "Корпорация Майкрософт" are one publisher) */
 let appsGrouped = state.settings.updaterGroup !== false; const appsOpen = new Set(); let appsGroups = new Map();
-const LEGAL = /\b(corporation|corp|incorporated|inc|llc|ltd|limited|gmbh|co|company|s\.?a|s\.?r\.?l|ag|bv|oy|ab|plc|pty|the|корпорация|ооо|ао|зао)\b\.?/gi;
-const pubKey = it => { const w = (it.pub || '').toLowerCase().replace(/майкрософт/g, 'microsoft').replace(LEGAL, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ')[0]; return w || null; };
-const pubName = its => its.map(i => (i.pub || '').replace(LEGAL, ' ').replace(/[\s,.]+$/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean).sort((a, b) => a.length - b.length)[0] || its[0].pub;
+const pubKey = it => SH.pub.key(it.pub), pubName = its => SH.pub.name(its.map(i => i.pub));  /* core.js */
 function groupedRows(apps) {
   appsGroups = new Map(); apps.forEach(i => { const k = pubKey(i); if (k) (appsGroups.get(k) || appsGroups.set(k, []).get(k)).push(i); });
   const done = new Set(), out = [];
